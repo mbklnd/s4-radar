@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Play RADAR, a wavetable synth USER plug-in with live capture for the Torso S4, in your browser.">
+  <meta name="theme-color" content="#121212">
+  <title>Play RADAR · Torso S4 wavetable synth</title>
+  <link rel="icon" href="./assets/mark.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="./styles.css">
+  <link rel="stylesheet" href="./playtest.css">
+  <script type="module" src="./playtest.mjs"></script>
+</head>
+<body>
+  <a href="#main" class="skip-link">Skip to content</a>
+  <header class="masthead">
+    <div class="wrap header-row">
+      <a class="brand" href="./"><img src="./assets/mark.svg" width="29" height="29" alt=""><strong>RADAR</strong>&nbsp;for Torso S4</a>
+      <nav aria-label="Main">
+        <a href="./playtest.html?plugin=RADAR" aria-current="page">Play</a>
+        <a href="./packs/RADAR.zip">Download</a>
+        <a href="https://github.com/mbklnd/s4-radar">Source</a>
+        <a href="./credits.html">Credits</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main" tabindex="-1" class="wrap playtest">
+    <div class="playtest-title">
+      <div>
+        <p class="platform" id="plugin-slot">USER plug-ins</p>
+        <h1 id="plugin-title">Play<span class="period">.</span></h1>
+      </div>
+      <div class="playtest-picker" id="playtest-picker" role="group" aria-label="Choose a plug-in"></div>
+    </div>
+    <p class="playtest-lede" id="plugin-description"></p>
+    <p class="playtest-start" id="first-move" hidden></p>
+
+    <p id="playtest-status" class="playtest-status" role="status">Loading the plug-in…</p>
+    <div class="playtest-layout" id="playtest-layout" hidden>
+      <section class="plugin-panel" aria-label="Plug-in screen and controls">
+        <div class="plugin-screen">
+          <img id="screen-fallback" alt="Plug-in screen preview" width="960" height="315">
+          <canvas id="plugin-screen" width="960" height="315" aria-label="Live plug-in screen" hidden></canvas>
+          <span id="junction-playhead" class="junction-playhead" aria-hidden="true" hidden></span>
+        </div>
+        <p id="screen-status" class="playtest-help" hidden>Live screen graphics need WebGL 2. The still shows the plug-in screen.</p>
+        <div id="audition-bar" hidden>
+          <span id="audition-info"></span>
+        </div>
+        <section id="junction-performance" class="junction-performance" aria-label="JunctionSix performance" hidden>
+          <div class="junction-transport" id="junction-transport">
+            <p class="junction-position"><span id="junction-tempo">120 BPM</span><span id="junction-position"></span></p>
+          </div>
+          <div class="junction-panel-heading"><h2>Drum pads</h2></div>
+          <div class="junction-pads" id="junction-pads"></div>
+
+        </section>
+        <div id="plugin-editing">
+          <div class="panel-bar">
+            <h2>Plug-in controls</h2>
+            <button type="button" class="button button-outline" id="reset-panel">Reset controls</button>
+          </div>
+          <div id="parameter-controls"></div>
+          <p id="parameter-help" class="playtest-help"></p>
+        </div>
+        <div id="action-controls"></div>
+      </section>
+
+      <aside class="playtest-tools">
+        <section id="source-panel" aria-labelledby="source-title" hidden>
+          <h2 id="source-title">Capture a wavetable</h2>
+          <fieldset class="source-options">
+            <legend class="sr-only">Choose source audio</legend>
+            <label><input type="radio" name="loop" value="vowel" checked> <span>Vowel <small>A sung note moving from ah to ee</small></span></label>
+            <label><input type="radio" name="loop" value="reed"> <span>Reed <small>A hollow tone that brightens</small></span></label>
+            <label><input type="radio" name="loop" value="pluck"> <span>Pluck <small>A string that mellows as it rings</small></span></label>
+            <label><input type="radio" name="loop" value="mic"> <span>Microphone <small>Hold one steady note for 3 seconds</small></span></label>
+          </fieldset>
+          <button type="button" class="button button-outline" id="capture-run">Play and capture</button>
+          <p class="playtest-help" id="capture-status" role="status">RADAR listens to the sound, slices it into 64 frames and loads it as Table A. Then move PosA.</p>
+        </section>
+        <section id="keys-panel" aria-labelledby="keys-title" hidden>
+          <h2 id="keys-title">Keyboard</h2>
+          <div class="playtest-keys" id="virtual-keys" aria-label="One-octave keyboard"></div>
+          <p class="playtest-help">Play the keys or use the letters shown. Hold several for a chord.</p>
+        </section>
+        <section id="sounds" aria-labelledby="sounds-title" hidden>
+          <h2 id="sounds-title">Presets</h2>
+          <div id="presets" role="group" aria-label="Sound presets"></div>
+          <p class="playtest-help" id="performance-tip"></p>
+        </section>
+        <div class="playtest-downloads">
+            <a id="device-zip" class="button button-outline">Get plug-in</a>
+            <a id="source-zip" download>Source &amp; guide</a>
+        </div>
+        <section id="junction-scenes" aria-labelledby="junction-scenes-title" hidden>
+          <div class="junction-scenes-header">
+            <h2 id="junction-scenes-title">Scenes</h2>
+            <label class="junction-chain"><input type="checkbox" id="junction-chain"> Chain scenes</label>
+          </div>
+          <p class="playtest-help">Each scene is a drum pattern. Chain plays four bars of each in this browser. Edits stay in this tab. Reset affects the selected scene.</p>
+          <div class="junction-scenes" id="junction-scene-list" role="group" aria-label="Scene presets"></div>
+          <p class="playtest-help">Drag a row to rotate it. The right edge shows hits, steps and rotation. Moving playheads appear in the browser only.</p>
+          <button class="button button-outline" type="button" id="export-patterns">Export my drum patterns</button>
+          <p class="playtest-help">JUNCTION PATTERNS includes all eight edited scenes, the drum plug-in and clock sync. Launch scenes manually on the S4. <a href="./#manual">Copy the ZIP contents</a></p>
+        </section>
+        <button type="button" class="button button-light" id="playtest-transport">Play</button>
+        <div id="playtest-volume">
+          <label class="monitor-level" for="monitor-level">Browser volume</label>
+          <input type="range" id="monitor-level" min="0" max="100" value="50" step="1">
+        </div>
+      </aside>
+      <section class="plugin-panel junction-editing" id="junction-editing" aria-label="JunctionSix controls" hidden></section>
+    </div>
+    <p class="playtest-note" id="clock-guide" hidden>The demo chords are played by this page. On the S4, play RADAR over MIDI and point the S4 modulators at any knob.</p>
+    <p class="playtest-note" id="download-help" hidden></p>
+    <p id="player-recovery" class="playtest-note" hidden><a href="./playtest.html?plugin=RADAR">Reload the player</a> or <a href="./packs/RADAR.zip">download RADAR</a>.</p>
+    <noscript><p>Enable JavaScript to play the plug-ins in this browser.</p></noscript>
+  </main>
+
+  <footer class="wrap footer">
+    <p>RADAR · independent USER plug-in for the Torso S4 · GPL-3.0</p>
+    <p><a href="https://github.com/mbklnd/s4-radar">Source</a><a href="https://github.com/alibros/s4-plugin-starter">Starter kit</a><a href="./credits.html">Credits</a></p>
+  </footer>
+</body>
+</html>

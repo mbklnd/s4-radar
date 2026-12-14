@@ -1,0 +1,209 @@
+{
+ "format": 1,
+ "plugins": [
+  {
+   "stem": "RADAR",
+   "title": "RADAR",
+   "kind": "instrument",
+   "slot": "MATERIAL",
+   "creator": "Matt",
+   "description": "A four-voice dual wavetable synth. Scan and blend two tables, let one bend the other, and capture up to six seconds of any pitched sound as a new 64-frame wavetable.",
+   "source": "./packs/RADAR-source.zip",
+   "license": "GPL-3.0-only",
+   "os": "2.2.0",
+   "preview": "assets/radar-screen.png",
+   "playtest": "radar",
+   "pages": [
+    "Play",
+    "Tables"
+   ],
+   "presets": [
+    {
+     "name": "Drift",
+     "hint": "Slow evolving pad",
+     "values": [
+      20,
+      50,
+      40,
+      12,
+      25,
+      0,
+      75,
+      15,
+      0,
+      1,
+      1,
+      60,
+      50,
+      35,
+      55,
+      70
+     ],
+     "actions": [
+      0,
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "name": "Glass",
+     "hint": "FM bell pluck",
+     "values": [
+      30,
+      60,
+      25,
+      12,
+      10,
+      35,
+      85,
+      10,
+      4,
+      5,
+      0,
+      40,
+      60,
+      2,
+      50,
+      60
+     ],
+     "actions": [
+      0,
+      0,
+      1,
+      1
+     ]
+    },
+    {
+     "name": "Vox",
+     "hint": "Formant sweep",
+     "values": [
+      10,
+      40,
+      50,
+      0,
+      30,
+      0,
+      70,
+      30,
+      1,
+      3,
+      2,
+      55,
+      80,
+      20,
+      45,
+      50
+     ],
+     "actions": [
+      0,
+      1,
+      0,
+      0
+     ]
+    },
+    {
+     "name": "Fold",
+     "hint": "Folded PM bass",
+     "values": [
+      15,
+      0,
+      15,
+      -12,
+      5,
+      50,
+      60,
+      25,
+      6,
+      0,
+      0,
+      30,
+      70,
+      1,
+      30,
+      20
+     ],
+     "actions": [
+      0,
+      0,
+      1,
+      1
+     ]
+    },
+    {
+     "name": "Chip",
+     "hint": "Stepped arcade lead",
+     "values": [
+      30,
+      50,
+      45,
+      7,
+      0,
+      0,
+      90,
+      5,
+      7,
+      2,
+      3,
+      22,
+      50,
+      1,
+      25,
+      80
+     ],
+     "actions": [
+      0,
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "name": "Scatter",
+     "hint": "Random table hops",
+     "values": [
+      50,
+      50,
+      50,
+      12,
+      40,
+      10,
+      80,
+      20,
+      5,
+      4,
+      4,
+      25,
+      90,
+      10,
+      50,
+      100
+     ],
+     "actions": [
+      0,
+      1,
+      0,
+      0
+     ]
+    }
+   ],
+   "files": [
+    {
+     "name": "RADAR.glsl",
+     "size": 7475,
+     "sha256": "258e7496e46c38dfa5f279b24af77731332d2b5dc523c91253161e4e06b0bb49"
+    },
+    {
+     "name": "RADAR.pd",
+     "size": 148481,
+     "sha256": "7c424d8051b5b9f1db433b48e51585024218f4fac6aa8fa657fa9bbf1bc446d9"
+    },
+    {
+     "name": "metadata.json",
+     "size": 256,
+     "sha256": "fc0a4b5caf06cad5198fc86b9413619f7fa827f6d2ae00f3f81fcc06f0a07206"
+    }
+   ]
+  }
+ ]
+}
