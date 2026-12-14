@@ -1,7 +1,7 @@
 {
   "name": "RADAR - Wavetable",
   "creator": "Matt",
-  "description": "Four-voice dual wavetable synth. Eight factory tables plus live capture: record up to six seconds of input and slice it into a 64-frame wavetable.",
+  "description": "Four-voice dual wavetable synth. Eighteen band-limited tables plus live capture: record up to six seconds of input and slice it into a 64-frame wavetable.",
   "kind": "instrument",
   "params": [
     {
@@ -22,14 +22,14 @@
       "label": "Mix",
       "min": 0,
       "max": 100,
-      "default": 35,
+      "default": 30,
       "unit": "pct"
     },
     {
       "label": "TuneB",
       "min": -24,
       "max": 24,
-      "default": 12,
+      "default": 0,
       "unit": "st"
     },
     {
@@ -150,7 +150,7 @@
         "15120Hz",
         "16000Hz"
       ],
-      "default": 82
+      "default": 69
     },
     {
       "label": "Reso",
@@ -167,12 +167,22 @@
         "Pulse",
         "Organ",
         "Bell",
-        "Sync",
+        "Harm",
         "Fold",
         "Digital",
+        "Reso",
+        "Acid",
+        "Vowel",
+        "Light",
+        "Tidal",
+        "Shaper",
+        "FM",
+        "Strings",
+        "Choir",
+        "Pipes",
         "Capture"
       ],
-      "default": 0
+      "default": 15
     },
     {
       "label": "TableB",
@@ -182,22 +192,39 @@
         "Pulse",
         "Organ",
         "Bell",
-        "Sync",
+        "Harm",
         "Fold",
         "Digital",
+        "Reso",
+        "Acid",
+        "Vowel",
+        "Light",
+        "Tidal",
+        "Shaper",
+        "FM",
+        "Strings",
+        "Choir",
+        "Pipes",
         "Capture"
       ],
-      "default": 1
+      "default": 8
     },
     {
       "label": "Anim",
       "states": [
         "Off",
-        "Env",
-        "Tri",
-        "Ramp",
-        "Square",
-        "Random"
+        "ExpDown",
+        "RampDown",
+        "TriOnce",
+        "RampUp",
+        "ExpUp",
+        "LoopDown",
+        "LoopTri",
+        "LoopSquare",
+        "LoopUp",
+        "TableB",
+        "Random",
+        "Hold"
       ],
       "default": 0
     },
@@ -288,10 +315,17 @@
       "default": 50
     },
     {
-      "label": "Depth",
-      "min": 0,
+      "label": "DepthA",
+      "min": -100,
       "max": 100,
       "default": 40,
+      "unit": "pct"
+    },
+    {
+      "label": "DepthB",
+      "min": -100,
+      "max": 100,
+      "default": -25,
       "unit": "pct"
     },
     {
@@ -435,13 +469,6 @@
         "8000ms"
       ],
       "default": 42
-    },
-    {
-      "label": "Spread",
-      "min": 0,
-      "max": 100,
-      "default": 60,
-      "unit": "pct"
     }
   ],
   "actions": [

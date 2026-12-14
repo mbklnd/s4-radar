@@ -2,36 +2,37 @@
 """RADAR. Four-voice dual wavetable synth with live wavetable capture.
 
 Each voice: oscillator B (tuned and detuned against A) can phase-modulate A.
-Both read a 16-frame wavetable with cubic interpolation along the cycle and a
-linear crossfade between frames. Position (and optionally Mix) is animated by a
-shared one-shot envelope or looping shape. Voices sum to stereo through a
+Both read a wavetable with cubic interpolation along the cycle and a linear
+crossfade between frames, then Mix blends them. One shared animation shape moves
+the two positions by separate, bipolar depths. Voices sum to stereo through a
 resonant 2-pole low-pass.
 
-Factory tables are closed-form functions of (phase, position) in tables.py so
-that the screen shader can draw the same frames the oscillators play.
+Tables come from wavedata.json (rebuilt by make_tables.py): eight from the
+formulas in tables.py and ten from public-domain libraries. Each is stored at
+three band-limited sizes and every voice picks the size that fits its pitch, so
+high notes do not alias.
 
 Capture records the track input for as long as Grab is held, up to six seconds,
 tracks the pitch from low-passed zero crossings and slices 64 pitch-aligned
 single cycles into the Capture table. With no steady pitch the old table stays.
 """
-import importlib.util
 import json
 from pathlib import Path
 
 from s4kit.pd import Patch
 
 HERE = Path(__file__).parent
-_spec = importlib.util.spec_from_file_location("radar_tables", HERE / "tables.py")
-tables = importlib.util.module_from_spec(_spec)
-_spec.loader.exec_module(tables)
-
-FRAMES, SIZE = tables.FRAMES, tables.SIZE
-STRIDE = SIZE + 3          # each frame carries one guard point before and two after
-CAPTURE = len(tables.NAMES)
-CAP_FRAMES = 64            # the Capture table is longer than the factory tables
+DATA = json.loads((HERE / "wavedata.json").read_text())
+SCALE = DATA["scale"]
+SIZES = [size for size, _ in DATA["levels"]]     # 256, 128, 128
+SIZE = SIZES[0]
+CAPTURE = len(DATA["tables"])                    # the Capture table follows the stored ones
+CAP_FRAMES = 64
 SECONDS = 6
 RECORD = 48000 * SECONDS
 LEAD = 3000                # samples before the first read point: two periods at 35 Hz
+SHAPES = ("Off", "ExpDown", "RampDown", "TriOnce", "RampUp", "ExpUp",
+          "LoopDown", "LoopTri", "LoopSquare", "LoopUp", "TableB", "Random", "Hold")
 
 
 def calibrated(parent, names):
@@ -49,45 +50,42 @@ def calibrated(parent, names):
     parent.insert(p)
 
 
-def short(value):
-    text = ("%.4f" % value).rstrip("0").rstrip(".")
-    if text in ("-0", ""):
-        return "0"
-    return text.replace("0.", ".", 1) if text.startswith(("0.", "-0.")) else text
-
-
-def wavetables(parent):
-    """One array per table: FRAMES cycles of SIZE points, each with guard points."""
-    p = Patch("wavetables")
-    for index in range(CAPTURE):
-        data = []
-        for frame in range(FRAMES):
-            cycle = tables.cycle(index, frame / (FRAMES - 1))
-            data += [cycle[-1], *cycle, cycle[0], cycle[1]]
-        p.obj(rf"array define -k \$0-wt{index} {len(data)}")
-        text = [short(v) for v in data]
-        for start in range(0, len(text), 64):
-            p.lines.append(f"#A {start} " + " ".join(text[start:start + 64]) + ";")
-    # The Capture table starts as sines so it plays before the first grab.
-    p.obj(rf"array define \$0-wt{CAPTURE} {CAP_FRAMES * STRIDE}")
-    point = counter(p)
-    p.wire(p.obj("until", p.msg(CAP_FRAMES * STRIDE, p.obj("loadbang"))), point)
-    cell = p.obj("t f f", point)
-    p.obj(rf"tabwrite \$0-wt{CAPTURE}",
-          p.expr(f".9*sin(6.283185*((int($f1)%{STRIDE})-1)/{SIZE})", cell), (cell, 1))
-    parent.insert(p)
-
-
-def percent(p, label, ms=20):
-    return p.ramp(p.obj("* .01", p.receive(label)), ms)
-
-
 def counter(p):
     """A float that emits its value and then advances when banged. Inlet 1 sets it."""
     store = p.obj("f 0")
     step = p.obj("+ 1", store)
     p.wire(step, store, 1)
     return store
+
+
+def wavetables(parent):
+    """Array w(3*table+level): frames of SIZES[level] points with guard points."""
+    p = Patch("wavetables")
+    for index, table in enumerate(DATA["tables"]):
+        for level, size in enumerate(SIZES):
+            flat = table["levels"][level]
+            data = []
+            for frame in range(table["frames"]):
+                cycle = flat[frame * size:(frame + 1) * size]
+                data += [cycle[-1], *cycle, cycle[0], cycle[1]]
+            p.obj(rf"array define -k \$0-w{index * 3 + level} {len(data)}")
+            for start in range(0, len(data), 96):
+                p.lines.append(f"#A {start} " + " ".join(map(str, data[start:start + 96])) + ";")
+    counts = [table["frames"] for table in DATA["tables"]] + [CAP_FRAMES]
+    p.obj(rf"array define -k \$0-frames {len(counts)}")
+    p.lines.append("#A 0 " + " ".join(map(str, counts)) + ";")
+    # The Capture table starts as sines so it plays before the first grab.
+    p.obj(rf"array define \$0-w{CAPTURE * 3} {CAP_FRAMES * (SIZE + 3)}")
+    point = counter(p)
+    p.wire(p.obj("until", p.msg(CAP_FRAMES * (SIZE + 3), p.obj("loadbang"))), point)
+    cell = p.obj("t f f", point)
+    p.obj(rf"tabwrite \$0-w{CAPTURE * 3}",
+          p.expr(f"{.9 * SCALE:g}*sin(6.283185*((int($f1)%{SIZE + 3})-1)/{SIZE})", cell), (cell, 1))
+    parent.insert(p)
+
+
+def percent(p, label, ms=20):
+    return p.ramp(p.obj("* .01", p.receive(label)), ms)
 
 
 def fexpr(p, formulas, *inputs):
@@ -209,57 +207,74 @@ def capture(main):
     fill = p.obj("t b b f", (this, 1))       # o2 frame, o1 reset, o0 run
     point = counter(p)
     p.wire(p.msg(0, (fill, 1)), point, 1)
-    points = p.obj("until", p.msg(STRIDE, fill))
+    points = p.obj("until", p.msg(SIZE + 3, fill))
     p.wire(points, point)
     cell = p.obj("t f f", point)
-    target = p.obj(rf"tabwrite \$0-wt{CAPTURE}")
-    p.wire(p.expr(f"$f1+$f2*{STRIDE}", (cell, 1), (fill, 2)), target, 1)
+    target = p.obj(rf"tabwrite \$0-w{CAPTURE * 3}")
+    p.wire(p.expr(f"$f1+$f2*{SIZE + 3}", (cell, 1), (fill, 2)), target, 1)
     sample = p.expr(f"$f2+((int($f1)-1+{SIZE})%{SIZE})*$f3/{SIZE}", cell, cycle_start, cycle_period)
     p.wire(p.obj("*", p.obj(r"tabread4 \$0-rec", sample), lift), target)
     more = p.obj("sel 1 0", p.expr(f"$f1<{CAP_FRAMES - 1}", this))
     p.wire(p.obj("delay 1.5", more), filling)
     done = p.obj("t b b", (more, 1))
-    p.send(f"wt{CAPTURE}", p.msg("normalize .9", (done, 1)))
+    p.send(f"w{CAPTURE * 3}", p.msg(f"normalize {.9 * SCALE:g}", (done, 1)))
     p.wire(p.msg(1, done), failed)
     main.insert(p)
 
 
 def animation(p):
-    """Shared modulator: Off is still, Env falls 1..0 once per note, the loops swing -.5...5."""
+    """Shared modulator. One-shots run 0..1 once per note, loops swing -.5...5."""
     cycle = p.receive("scaled-Cycle")
     shape = p.receive("Anim")
     loop = p.obj("phasor~", p.expr("1000/max(1,$f1)", cycle))
-    # A note restarts the cycle when Retrig is Note. Env always restarts.
-    retrig = p.obj("f 1", p.receive("struck"), p.receive("Retrig"))
-    restart = p.obj("sel 1", p.expr("$f1||($f2==1)", retrig, shape))
-    p.wire(p.msg(0, restart), loop, 1)
-    fall = p.obj("vline~", p.msg(r"stop \, 1 2 \, 0 \$1 2", p.obj("f 1000", restart, cycle)))
-    random = p.obj("lop~ 30", p.obj("samphold~", p.obj("noise~"), loop))
+    note = p.obj("t b b", p.receive("struck"))
+    once = p.obj("vline~", p.msg(r"stop \, 0 \, 1 \$1", p.obj("f 1000", note, cycle)))
+    retrig = p.obj("sel 1", p.obj("f 1", (note, 1), p.receive("Retrig")))
+    p.wire(p.msg(0, retrig), loop, 1)
+    held = p.obj("samphold~", p.obj("noise~"), loop)
+    # TableB: one cycle of table B, at its PosB frame, used as the shape.
+    choose = p.obj("t f f", p.receive("TableB"))
+    frames = p.obj(r"tabread \$0-frames", (choose, 1))
+    base = p.expr(f"int($f1*.01*($f2-1)+.5)*{SIZE + 3}+1", p.receive("PosB"), frames)
+    own = p.obj(r"tabread4~ \$0-w0", p.expr(f"$v1*{SIZE}+$v2", loop, p.obj("sig~", base), signal=True))
+    p.wire(p.msg(r"set \$1", p.obj(r"makefilename \$0-w%d", p.obj("* 3", choose))), own)
     mode = p.obj("sig~", shape)
-    # Off, Env, Tri, Ramp, Square, Random. Off leaves the positions to the knobs.
-    return p.expr("if($v1<.5,0,if($v1<1.5,$v2,if($v1<2.5,abs(2*$v3-1)-.5,if($v1<3.5,$v3-.5,"
-                  "if($v1<4.5,($v3<.5)-.5,.7*$v4)))))", mode, fall, loop, random, signal=True)
+    return p.expr(
+        "if($v1<.5,0,if($v1<1.5,exp(-5*$v2),if($v1<2.5,1-$v2,if($v1<3.5,1-abs(2*$v2-1),"
+        "if($v1<4.5,$v2,if($v1<5.5,$v2*$v2*$v2,if($v1<6.5,.5-$v3,if($v1<7.5,abs(2*$v3-1)-.5,"
+        f"if($v1<8.5,($v3<.5)-.5,if($v1<9.5,$v3-.5,if($v1<10.5,$v6*{.55 / SCALE:g},"
+        "if($v1<11.5,.7*$v4,.5*$v5))))))))))))",
+        mode, once, loop, p.obj("lop~ 30", held), held, own, signal=True)
 
 
-def frame_bus(p, name, position, last):
-    """Turn a 0..1 position into two frame base indices and a crossfade.
-    last is the table's final frame number as a signal: 15, or 63 for Capture."""
+def frame_bus(p, name, position):
+    """Turn a 0..1 position into two frame numbers and a crossfade for every voice."""
+    last = p.obj("sig~ 15", p.obj("- 1", p.obj(r"tabread \$0-frames", p.receive("Table" + name))))
     scaled = p.expr("min($v2,max(0,$v1*$v2))", position, last, signal=True)
     low = p.expr("floor($v1)", scaled, signal=True)
-    p.obj(rf"s~ \$0-{name}-lo", p.expr(f"$v1*{STRIDE}+1", low, signal=True))
-    p.obj(rf"s~ \$0-{name}-hi", p.expr(f"min($v2,$v1+1)*{STRIDE}+1", low, last, signal=True))
+    p.obj(rf"s~ \$0-{name}-lo", low)
+    p.obj(rf"s~ \$0-{name}-hi", p.expr("min($v2,$v1+1)", low, last, signal=True))
     p.obj(rf"s~ \$0-{name}-x", p.obj("-~", scaled, low))
 
 
-def reader(p, name, phase):
-    """Read the current pair of frames at one phase and crossfade them."""
-    spot = p.obj(f"*~ {SIZE}", phase)
+def reader(p, name, phase, pitch):
+    """One oscillator: pick the band-limited size for this pitch, read two frames."""
+    table = p.obj("t b f", p.receive("Table" + name))
+    fits = p.expr("if($f1<340,0,if($f1<800,1,2))", pitch)
+    level = p.obj("f 0", fits)                   # a new pitch or a new table re-emits it
+    p.wire(table, level)
+    array = p.expr(f"if($f2=={CAPTURE},{CAPTURE * 3},$f2*3+$f1)", level, (table, 1))
+    size = p.expr(f"if(($f2=={CAPTURE})||($f1<.5),{SIZE},if($f1<1.5,{SIZES[1]},{SIZES[2]}))", level, (table, 1))
+    choose = p.msg(r"set \$1", p.obj(r"makefilename \$0-w%d", array))
+    stride = p.obj("+ 3", size)
+    spot = p.obj("+~ 1", p.obj(f"*~ {SIZE}", phase, size))
     pair = []
     for edge in ("lo", "hi"):
-        read = p.obj(r"tabread4~ \$0-wt0", p.obj("+~", spot, p.obj(rf"r~ \$0-{name}-{edge}")))
-        p.wire(p.receive("table" + name), read)
+        base = p.obj(f"*~ {SIZE + 3}", p.obj(rf"r~ \$0-{name}-{edge}"), stride)
+        read = p.obj(r"tabread4~ \$0-w0", p.obj("+~", spot, base))
+        p.wire(choose, read)
         pair.append(read)
-    return p.expr("$v1+($v2-$v1)*$v3", *pair, p.obj(rf"r~ \$0-{name}-x"), signal=True)
+    return p.expr(f"($v1+($v2-$v1)*$v3)*{1 / SCALE:g}", *pair, p.obj(rf"r~ \$0-{name}-x"), signal=True)
 
 
 def voice(index):
@@ -267,7 +282,8 @@ def voice(index):
     event = p.obj("unpack f f", p.obj("inlet"))
     velocity = p.obj("sel 0", (event, 1))
     strike = p.obj("t f b b", p.expr("sqrt($f1/127)", (velocity, 1)))
-    hz = p.ramp(p.obj("mtof", p.obj("clip 12 115", p.obj("spigot", event, p.obj("> 0", (event, 1))))), 3)
+    pitch = p.obj("t f f f", p.obj("mtof", p.obj("clip 12 115", p.obj("spigot", event, p.obj("> 0", (event, 1))))))
+    hz = p.ramp((pitch, 2), 3)
 
     a = p.obj("phasor~", hz)
     b = p.obj("phasor~", p.obj("*~", hz, p.obj(r"r~ \$0-ratio")))
@@ -278,9 +294,9 @@ def voice(index):
     p.wire(p.msg(.13 * index, p.obj("loadbang")), b, 1)
     p.send("struck", (strike, 2))
 
-    wave_b = reader(p, "B", b)
+    wave_b = reader(p, "B", b, p.expr("$f1*$f2", (pitch, 1), p.receive("ratio")))
     bent = p.obj("wrap~", p.expr("$v1+.5*$v2*$v3", a, wave_b, p.obj(r"r~ \$0-pm"), signal=True))
-    wave_a = reader(p, "A", bent)
+    wave_a = reader(p, "A", bent, pitch)
     blend = p.expr("$v1+($v2-$v1)*$v3", wave_a, wave_b, p.obj(r"r~ \$0-mix"), signal=True)
 
     env = p.obj("vline~", p.msg(r"stop \, \$1 \$2", p.obj("pack f f", strike, p.receive("scaled-Attack"))))
@@ -305,22 +321,19 @@ def audio(p):
     capture(p)
 
     # Shared buses: positions, mix, phase modulation and the B ratio.
-    move = p.obj("*~", animation(p), percent(p, "Depth"))
+    shape = animation(p)
     for name in "AB":
-        last = p.obj(f"sig~ {FRAMES - 1}", p.expr(
-            f"if($f1=={CAPTURE},{CAP_FRAMES - 1},{FRAMES - 1})", p.receive("Table" + name)))
-        frame_bus(p, name, p.obj("+~", percent(p, "Pos" + name), move), last)
-    mixed = p.expr("min(1,max(0,$v1+$v2*$v3))", percent(p, "Mix"), move,
+        move = p.obj("*~", shape, percent(p, "Depth" + name))
+        frame_bus(p, name, p.obj("+~", percent(p, "Pos" + name), move))
+    mixed = p.expr("min(1,max(0,$v1+$v2*$v3*$v4))", percent(p, "Mix"), shape, percent(p, "DepthB"),
                    p.ramp(p.receive("Target"), 20), signal=True)
     p.obj(r"s~ \$0-mix", mixed)
     p.obj(r"s~ \$0-pm", percent(p, "PM"))
     tune = p.obj("t b f", p.receive("DTune"))
     ratio = p.expr("pow(2,($f1+.005*$f2)/12)", p.receive("TuneB"), (tune, 1))
     p.wire(p.obj("f", tune, p.receive("TuneB")), ratio)
+    p.send("ratio", ratio)
     p.obj(r"s~ \$0-ratio", p.ramp(ratio, 20))
-    for name in "AB":
-        choose = p.obj(r"makefilename \$0-wt%d", p.receive("Table" + name))
-        p.send("table" + name, p.msg(r"set \$1", choose))
 
     # Four voices, oldest stolen first.
     midi = p.obj("notein")
@@ -328,7 +341,7 @@ def audio(p):
     slots = p.obj("route 1 2 3 4", p.obj("pack f f f", allocator, (allocator, 1), (allocator, 2)))
     voices = [p.insert(voice(i), (slots, i)) for i in range(4)]
     center = p.expr(".3*($v1+$v2+$v3+$v4)", *voices, signal=True)
-    pan = p.expr(".22*($v1-$v2-.5*$v3+.5*$v4)*$v5", *voices, percent(p, "Spread"), signal=True)
+    pan = p.expr(".13*($v1-$v2-.5*$v3+.5*$v4)", *voices, signal=True)
 
     inverse = p.obj("expr 6.28319/$f1", p.obj("samplerate~", p.obj("loadbang")))
     cutoff = p.obj("line~", p.obj("pack f 25", p.receive("scaled-Cutoff")))

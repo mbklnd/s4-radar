@@ -2,7 +2,7 @@
 
 **[▶ Play RADAR in your browser](https://mbklnd.github.io/s4-radar/)** · [Download for the S4](https://mbklnd.github.io/s4-radar/packs/RADAR.zip) · [Plug-in guide](plugins/RADAR)
 
-RADAR is a four-voice dual wavetable synth USER plug-in for the Torso S4. Scan and blend two wavetables, let one bend the other with phase modulation, and animate the scan with an envelope or a looping shape. It has eight factory tables, and it can capture its own: record up to six seconds of any pitched sound from the track input and RADAR slices it into a 64-frame wavetable.
+RADAR is a four-voice dual wavetable synth USER plug-in for the Torso S4. Scan and blend two wavetables, let one bend the other with phase modulation, and animate the scan with an envelope or a looping shape. It has eighteen band-limited tables, from formulas and from public-domain libraries (pads, vowels, strings, organ, FM), and it can capture its own: record up to six seconds of any pitched sound from the track input and RADAR slices it into a 64-frame wavetable.
 
 The screen shows both tables as stacks of their real frames with the playhead moving through them, and between them the waveform that is actually sounding.
 
@@ -21,7 +21,7 @@ Full install and rollback steps: [docs/install.md](docs/install.md).
 
 ## Repository
 
-- `plugins/RADAR/` · RADAR source: panel, DSP generator, wavetable formulas, screen shader, presets
+- `plugins/RADAR/` · RADAR source: panel, DSP generator, wavetable data and its builder, screen shader, presets
 - `s4kit/`, `tools/`, `tests/`, `docs/` · the S4 USER plug-in starter kit ([original README](STARTER.md))
 - `gh-pages` branch · the browser player
 

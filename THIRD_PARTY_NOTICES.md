@@ -19,3 +19,10 @@ Pure Data/libpd and jsonschema are optional desktop dependencies. The documented
 ## S-4 product imagery
 
 The README hero uses a Torso Electronics product image as its hardware reference. Rights in the underlying product imagery are retained by its rights holders. [Image credit and composition details](docs/images/hero.md)
+
+## RADAR wavetables
+
+`plugins/RADAR/wavedata.json` includes wavetables derived from two public-domain (CC0 1.0) libraries. Neither requires credit; they are named here with thanks.
+
+- WaveEdit Online wavetable banks, shared by WaveEdit users: https://github.com/smpldsnds/wavedit-online (banks RESO_PD_, RESO_ANA, VOCAL_FO, LIGHT_YE, TIDAL, VPS, QUX_FMY)
+- Adventure Kid Waveforms by Kristoffer Ekstrand: https://github.com/KristofferKarlAxelEkstrand/AKWF-FREE (sets violin, cello, hvoice, eorgan)
