@@ -1,6 +1,6 @@
 {
   "name": "RADAR - Wavetable",
   "creator": "Matt",
-  "description": "Four-voice dual wavetable synth. Eight factory tables plus live capture: record up to six seconds of input and slice it into a 64-frame wavetable.",
+  "description": "Four-voice dual wavetable synth. Eighteen band-limited tables plus live capture: record up to six seconds of input and slice it into a 64-frame wavetable.",
   "main_plugin_file": "RADAR.pd"
 }

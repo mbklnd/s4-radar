@@ -35,7 +35,7 @@ export function withQuarterWave(patch) {
 
 export const pageTips = {
   radar: ["Positions, mix, tuning and phase modulation, then the filter. Hover or focus a control to see what it does.",
-    "Choose the two wavetables, the Anim shape that scans them, and the envelope."],
+    "Choose the two wavetables, the Anim shape, how far it moves each position, and the envelope."],
   knot: ["Hold a chord and move Fold or Twist. Hover or focus a control to see what it does.",
     "Root, Figure, Scale, Density and Gate shape the automatic pattern. Cutoff and Sub also work on held notes."],
   junction: ["Auto plays the Pocket rhythm. Choose Off to mute one drum or x1–x16 to set its hits per cycle.",
@@ -100,18 +100,18 @@ const radarTips = {
   PM: "Oscillator B bends the phase of oscillator A. Watch the centre trace fold.",
   Cutoff: "Low-pass filter over all four voices.",
   Reso: "Filter resonance.",
-  TableA: "Wavetable for oscillator A. Capture is the table you recorded.",
+  TableA: "Wavetable for oscillator A. Reso to FM are WaveEdit tables, Strings, Choir and Pipes come from sampled instruments, and Capture is the table you recorded.",
   TableB: "Wavetable for oscillator B.",
-  Anim: "Off keeps the positions where the knobs are, ready for the S4 modulators. Or pick a one-shot envelope or a looping triangle, ramp, square or random hop.",
+  Anim: "Off keeps the positions where the knobs are, ready for the S4 modulators. The first five shapes run once per note, the Loop shapes repeat, TableB uses table B itself as the shape, Random glides and Hold steps.",
   Cycle: "Length of one pass of the Anim shape.",
-  Depth: "How far Anim moves PosA and PosB.",
+  DepthA: "How far Anim moves PosA. Negative values move it the other way.",
+  DepthB: "How far Anim moves PosB. Try the opposite sign to DepthA.",
   Attack: "Fade-in time of each note.",
   Release: "Fade-out time after a key is released.",
-  Spread: "Pans the four voices apart.",
   Capture: "Grab records the input, Ready stops and slices it. Up to six seconds.",
-  Target: "Pos animates the positions. PosMix animates Mix as well.",
+  Target: "Pos animates the positions. PosMix animates Mix as well, by DepthB.",
   Phase: "Reset starts both oscillators from zero on every note.",
-  Retrig: "Note restarts the Anim shape on every key. Free lets it run.",
+  Retrig: "Note restarts looping shapes on every key. Free lets them run.",
 };
 
 export function explainControl(device, name) {

@@ -193,7 +193,7 @@ function mountSounds(entry) {
   $("sounds").hidden = false;
   $("performance-tip").textContent = effect
     ? "Try Vault at 0% Dry. Swap the input loop to hear how each sound plays the same six strings."
-    : currentDevice === "radar" ? "Try Drift and move Mix, or Glass and raise PM to hear table B bend table A."
+    : currentDevice === "radar" ? "Try Drift and move Mix, Choir for a vowel sweep on each note, or Pipes, which stays still until you move PosA."
     : "Try Cirrus with a held chord. Turn Orbit up, then switch Path from Circle to Silver.";
 
   // Mode belongs to the transport. Keep Hold latched when revoicing a capture.
@@ -370,7 +370,7 @@ async function runCapture() {
     const verdict = await Promise.race([result, new Promise(resolve => setTimeout(() => resolve(-1), 3000))]);
     if (verdict === 1) {
       change(control("TableA"), control("TableA").states.indexOf("Capture"));
-      note.textContent = "Captured. Table A now plays it: move PosA from the start of the sound to the end, or raise Depth to scan it.";
+      note.textContent = "Captured. Table A now plays it: move PosA from the start of the sound to the end, or set Anim to LoopTri and raise DepthA to scan it.";
     } else {
       note.textContent = "No steady pitch found, so the previous table stays. Try one held note.";
     }

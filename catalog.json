@@ -7,7 +7,7 @@
    "kind": "instrument",
    "slot": "MATERIAL",
    "creator": "Matt",
-   "description": "A four-voice dual wavetable synth. Scan and blend two tables, let one bend the other, and capture up to six seconds of any pitched sound as a new 64-frame wavetable.",
+   "description": "A four-voice dual wavetable synth. Scan and blend two of eighteen tables, let one bend the other, and capture up to six seconds of any pitched sound as a new 64-frame wavetable.",
    "source": "./packs/RADAR-source.zip",
    "license": "GPL-3.0-only",
    "os": "2.2.0",
@@ -20,52 +20,108 @@
    "presets": [
     {
      "name": "Drift",
-     "hint": "Slow evolving pad",
+     "hint": "Slow string and choir pad",
      "values": [
-      20,
-      50,
-      40,
-      12,
-      25,
+      10,
+      30,
+      45,
       0,
-      75,
+      30,
+      0,
+      68,
+      10,
       15,
-      0,
-      1,
-      2,
-      60,
+      16,
+      7,
+      66,
+      70,
+      -50,
       50,
-      35,
-      55,
-      70
+      55
      ],
      "actions": [
       0,
       0,
       0,
       0
+     ]
+    },
+    {
+     "name": "Tide",
+     "hint": "Dark evolving pad",
+     "values": [
+      20,
+      40,
+      35,
+      12,
+      20,
+      0,
+      62,
+      20,
+      12,
+      8,
+      7,
+      70,
+      60,
+      60,
+      53,
+      58
+     ],
+     "actions": [
+      0,
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "name": "Choir",
+     "hint": "Vowel sweep on each note",
+     "values": [
+      0,
+      50,
+      30,
+      0,
+      15,
+      0,
+      72,
+      15,
+      10,
+      16,
+      4,
+      55,
+      100,
+      30,
+      40,
+      50
+     ],
+     "actions": [
+      0,
+      0,
+      0,
+      1
      ]
     },
     {
      "name": "Glass",
      "hint": "FM bell pluck",
      "values": [
-      30,
       60,
-      25,
+      20,
+      20,
       12,
-      10,
-      35,
-      85,
-      10,
-      4,
       5,
+      25,
+      80,
+      8,
+      4,
+      14,
       1,
+      36,
       40,
       60,
-      2,
-      50,
-      60
+      4,
+      48
      ],
      "actions": [
       0,
@@ -75,81 +131,81 @@
      ]
     },
     {
-     "name": "Vox",
-     "hint": "Formant sweep",
+     "name": "Acid",
+     "hint": "Resonant bass",
      "values": [
       10,
-      40,
-      50,
       0,
-      30,
+      15,
+      -12,
+      8,
       0,
       70,
       30,
+      9,
+      0,
       1,
-      3,
-      3,
-      55,
+      30,
       80,
-      20,
-      45,
-      50
+      0,
+      2,
+      30
      ],
      "actions": [
       0,
+      0,
       1,
+      1
+     ]
+    },
+    {
+     "name": "Shaper",
+     "hint": "Synth lead shaped by table B",
+     "values": [
+      30,
+      50,
+      40,
+      7,
+      12,
+      10,
+      76,
+      15,
+      13,
+      11,
+      10,
+      50,
+      50,
+      -30,
+      8,
+      40
+     ],
+     "actions": [
+      0,
+      0,
       0,
       0
      ]
     },
     {
-     "name": "Fold",
-     "hint": "Folded PM bass",
+     "name": "Pipes",
+     "hint": "Organ, still until you move it",
      "values": [
-      15,
+      20,
+      30,
+      30,
+      12,
+      10,
       0,
-      15,
-      -12,
+      74,
       5,
+      17,
+      3,
+      0,
       50,
-      60,
-      25,
-      6,
-      0,
-      1,
-      30,
-      70,
-      1,
-      30,
-      20
-     ],
-     "actions": [
-      0,
-      0,
-      1,
-      1
-     ]
-    },
-    {
-     "name": "Chip",
-     "hint": "Stepped arcade lead",
-     "values": [
-      30,
-      50,
-      45,
-      7,
-      0,
-      0,
-      90,
-      5,
-      7,
-      2,
-      4,
-      22,
-      50,
-      1,
-      25,
-      80
+      40,
+      -25,
+      12,
+      38
      ],
      "actions": [
       0,
@@ -160,24 +216,24 @@
     },
     {
      "name": "Scatter",
-     "hint": "Random table hops",
+     "hint": "Stepped table hops",
      "values": [
       50,
       50,
       50,
       12,
-      40,
-      10,
-      80,
       20,
       5,
-      4,
+      72,
+      20,
+      11,
       5,
-      25,
+      12,
+      28,
       90,
+      -90,
       10,
-      50,
-      100
+      45
      ],
      "actions": [
       0,
@@ -190,18 +246,18 @@
    "files": [
     {
      "name": "RADAR.glsl",
-     "size": 9421,
-     "sha256": "97412f67a34eab16558a0fc7a85502e75048383688a6621413356b51c1fd5a3b"
+     "size": 41182,
+     "sha256": "b39f19fdea299e0f73e096c461a5862e36a608c1e154e6f35fdbb4e448d10cb5"
     },
     {
      "name": "RADAR.pd",
-     "size": 148502,
-     "sha256": "50b87ea8f59367cee63b7e64bd16dfdb4c3bb57ca08a8d87d1d469eed2a1bdcc"
+     "size": 1240158,
+     "sha256": "e32d8c25a7a351297355535b43724e24a0c154a8c32f8e4c5f4a9c3cc1d237bc"
     },
     {
      "name": "metadata.json",
-     "size": 256,
-     "sha256": "fc0a4b5caf06cad5198fc86b9413619f7fa827f6d2ae00f3f81fcc06f0a07206"
+     "size": 264,
+     "sha256": "b8a35377ec5add7cc2b2d1c213cad235c2b2f9b4d3fae8e2761f5c7d2e9ed178"
     }
    ]
   }
