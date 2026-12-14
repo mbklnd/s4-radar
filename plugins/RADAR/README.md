@@ -32,7 +32,15 @@ The pitch is tracked cycle by cycle, so vibrato and slow pitch changes are fine.
 
 ## Screen
 
-Left and right: tables A and B drawn from the same formulas the oscillators use (`tables.py` and `picture.glsl`), with a bright ridge on the frame being read. Centre: the sounding waveform, A bent by PM and blended with B, with faint ghosts of A and B alone. The screen rebuilds the Anim shape from time and the Cycle knob, so its phase can differ from the audio. It cannot read captured audio and shows a smooth stand-in for the Capture table.
+Three scopes. One cycle of a wavetable is a closed loop, so every waveform is drawn around a circle, clockwise from twelve o'clock.
+
+- **Left and right:** tables A and B as discs. Each groove is a real frame, drawn from the same formulas the oscillators use (`tables.py` and `picture.glsl`), with position 0 at the hub and 100 at the rim. The bright ring is the frame being read.
+- **Centre:** the sounding waveform, A bent by PM and blended with B, with faint ghosts of A and B alone. A sweep redraws it with afterglow, one turn per Anim cycle (four seconds a turn when Anim is Off), so a detuned or non-integer B shows as a figure that changes from turn to turn.
+- **Between the scopes:** four dots each side show Mix.
+
+The screen rebuilds the Anim shape from time and the Cycle knob, so its phase can differ from the audio. It cannot read captured audio and shows a smooth stand-in for the Capture table.
+
+Cost: at most 3 wave evaluations per pixel on the discs and 9 in the centre. In a software renderer at 960 x 315 it takes about 0.07x the frame time of the stock KNOT screen.
 
 ## Checks
 
