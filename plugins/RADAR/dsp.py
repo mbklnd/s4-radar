@@ -225,19 +225,20 @@ def capture(main):
 
 
 def animation(p):
-    """Shared modulator: Env falls 1..0 once per note; the loops swing -.5...5."""
+    """Shared modulator: Off is still, Env falls 1..0 once per note, the loops swing -.5...5."""
     cycle = p.receive("scaled-Cycle")
     shape = p.receive("Anim")
     loop = p.obj("phasor~", p.expr("1000/max(1,$f1)", cycle))
     # A note restarts the cycle when Retrig is Note. Env always restarts.
     retrig = p.obj("f 1", p.receive("struck"), p.receive("Retrig"))
-    restart = p.obj("sel 1", p.expr("$f1||($f2==0)", retrig, shape))
+    restart = p.obj("sel 1", p.expr("$f1||($f2==1)", retrig, shape))
     p.wire(p.msg(0, restart), loop, 1)
     fall = p.obj("vline~", p.msg(r"stop \, 1 2 \, 0 \$1 2", p.obj("f 1000", restart, cycle)))
     random = p.obj("lop~ 30", p.obj("samphold~", p.obj("noise~"), loop))
     mode = p.obj("sig~", shape)
-    return p.expr("if($v1<.5,$v2,if($v1<1.5,abs(2*$v3-1)-.5,if($v1<2.5,$v3-.5,"
-                  "if($v1<3.5,($v3<.5)-.5,.7*$v4))))", mode, fall, loop, random, signal=True)
+    # Off, Env, Tri, Ramp, Square, Random. Off leaves the positions to the knobs.
+    return p.expr("if($v1<.5,0,if($v1<1.5,$v2,if($v1<2.5,abs(2*$v3-1)-.5,if($v1<3.5,$v3-.5,"
+                  "if($v1<4.5,($v3<.5)-.5,.7*$v4)))))", mode, fall, loop, random, signal=True)
 
 
 def frame_bus(p, name, position, last):

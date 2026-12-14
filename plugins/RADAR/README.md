@@ -2,7 +2,7 @@
 
 A four-voice dual wavetable synth for the Torso S4 **MATERIAL** slot, with live wavetable capture.
 
-**Per voice:** oscillator B (TuneB, DTune) can phase-modulate oscillator A (PM). Each reads a 16-frame wavetable, cubic along the cycle and crossfaded between frames, then Mix blends them. A shared Anim shape moves the positions (and Mix when Target is PosMix). The voices sum to stereo through a resonant 2-pole low-pass.
+**Per voice:** oscillator B (TuneB, DTune) can phase-modulate oscillator A (PM). Each reads a 16-frame wavetable, cubic along the cycle and crossfaded between frames, then Mix blends them. A shared Anim shape moves the positions (and Mix when Target is PosMix). With Anim Off nothing moves by itself, so the S4 modulators can drive PosA, PosB and Mix. The voices sum to stereo through a resonant 2-pole low-pass.
 
 ## Panel
 
@@ -10,7 +10,7 @@ A four-voice dual wavetable synth for the Torso S4 **MATERIAL** slot, with live 
 | --- | --- | --- |
 | 1 | PosA (scan table A) | TableA (SawSq, Formant, Pulse, Organ, Bell, Harm, Fold, Digital, Capture) |
 | 2 | PosB (scan table B) | TableB |
-| 3 | Mix (A to B) | Anim (Env, Tri, Ramp, Square, Random) |
+| 3 | Mix (A to B) | Anim (Off, Env, Tri, Ramp, Square, Random) |
 | 4 | TuneB (±24 semitones) | Cycle (50 ms to 16 s) |
 | 5 | DTune (B up to +50 cents) | Depth (how far Anim moves the positions) |
 | 6 | PM (B bends A's phase) | Attack |
