@@ -319,7 +319,7 @@ async function startPlayback() {
 }
 
 // RADAR has no built-in pattern, so the page plays four slow chords over MIDI.
-const demoChords = [[57, 60, 64, 67], [53, 57, 60, 65], [55, 59, 62, 67], [52, 55, 60, 64]];
+const demoChords = [[45, 48, 52, 55], [41, 45, 48, 53], [43, 47, 50, 55], [40, 43, 48, 52]];
 let demoTimer, demoHeld = [];
 
 function stopDemo() {
