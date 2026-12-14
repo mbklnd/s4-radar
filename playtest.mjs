@@ -563,7 +563,7 @@ try {
     knot: "Press Play pattern to hear Lilt. Turn Fold to brighten the notes or open Player to change the figure. Stop to play your own chords.",
     junction: "Press Play scene. Drag a row to rotate it, then open Rotation and turn Decay to change the length of the hits.",
     rime: "Press Play loop, then switch Bypass on and off to compare the original with the harp.",
-    radar: "Press Play demo for slow chords, then move PosA, PosB and Mix and watch the tables. Nothing moves by itself until you pick a preset or set Anim on the Tables page. Under Capture a wavetable, press Play and capture to turn a sound into Table A.",
+    radar: "Press Play demo for slow chords, then move PosA, PosB and Mix and watch the scopes: the bright rings are the frames being read and the centre is the sound. Nothing moves by itself until you pick a preset or set Anim on the Tables page. Under Capture a wavetable, press Play and capture to turn a sound into Table A.",
   };
   $("first-move").textContent = start[currentDevice];
   $("first-move").hidden = !start[currentDevice];

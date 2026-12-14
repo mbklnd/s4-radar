@@ -1,8 +1,12 @@
 // SPDX-License-Identifier: GPL-3.0-only
-// RADAR screen. Left: wavetable A as a stack of its real frames, front = position 0.
-// Right: wavetable B. A bright playhead ridge marks the frame being read and moves
-// with the Anim shape. Centre: the waveform that is actually playing, with A bent
-// by PM from B and the two blended by Mix; faint ghosts show A and B on their own.
+// RADAR screen: three scopes. One cycle of a wavetable is a closed loop, so every
+// waveform is drawn around a circle, clockwise from twelve o'clock.
+//   Left and right: tables A and B as discs. Each groove is a real frame, position 0
+//   at the hub and 100 at the rim. The bright ring is the frame being read.
+//   Centre: the sounding waveform, A bent by PM and blended with B, redrawn by a
+//   rotating sweep with afterglow. Faint ghosts show A and B alone.
+//   The dots between the scopes show Mix.
+// Cost: at most 3 wave() calls per pixel on the discs and 9 in the centre scope.
 // wave() repeats plugins/RADAR/tables.py. Keep the two in step.
 uniform vec2 resolution;
 uniform float time, amplitude, energy;
@@ -12,7 +16,7 @@ in vec2 uv;
 out vec4 color;
 
 const float TAU = 6.28318530718;
-const int FRAMES = 12;
+const float RINGS = 9.;
 
 float hash(float n) { return fract(sin(n * 91.345) * 47453.5); }
 
@@ -45,48 +49,55 @@ float wave(int table, float x, float p) {
     return .7 * s + .28 * (1. - p) * sin(2. * t + 5. * p) + .3 * p * sin(5. * t - 3. * p);
 }
 
-// Distance-based line with a width in pixels.
 float stroke(float d, float width, float px) {
     return 1. - smoothstep(width * px, (width + 1.2) * px, abs(d));
 }
 
-// One wavetable drawn as an oblique stack of frames. u, v are 0..1 inside its panel.
-vec2 stack(int table, float u, float v, float head, float px, float lift) {
-    float ink = 0., glow = 0., horizon = -1.;
-    float gap = 1. / float(FRAMES - 1);
-    for (int i = 0; i < FRAMES; ++i) {
-        float p = float(i) * gap;
-        for (int pass = 0; pass < 2; ++pass) {
-            // The playhead is drawn in order, between the frames either side of it.
-            bool marker = pass == 1;
-            if (marker && !(head >= p && head < p + gap)) continue;
-            float z = marker ? head : p;
-            float x = (u - .04 - .26 * z) / .68;
-            if (x < 0. || x > 1.) continue;
-            float base = .13 + .58 * z;
-            float y = base + wave(table, x, z) * (.105 - .03 * z) * (marker ? 1. + lift : 1.);
-            float d = v - y;
-            float slope = clamp(length(vec2(dFdx(d), dFdy(d))) / px, 1., 20.);
-            float show = step(horizon, v - 1.5 * px);
-            if (marker) {
-                ink = max(ink, show * stroke(d / slope, 1.5, px));
-                glow += show * .0035 / (abs(d) / slope + .006);
-            } else {
-                float near = exp(-pow((p - head) / gap, 2.) * 1.2);
-                ink = max(ink, show * (.3 + .35 * near) * stroke(d / slope, .6, px));
-                horizon = max(horizon, y);
-            }
-        }
+// Sixty short ticks and twelve long ones just outside a scope.
+float ticks(float r, float x, float radius, float px) {
+    float depth = r - radius;
+    if (depth < 0. || depth > .024) return 0.;
+    float minor = abs(fract(x * 60. + .5) - .5) / 60. * TAU * r;
+    float major = abs(fract(x * 12. + .5) - .5) / 12. * TAU * r;
+    return max(.6 * stroke(major, .5, px), .32 * stroke(minor, .4, px) * step(depth, .009));
+}
+
+// A wavetable as a disc of grooves. d is the offset from the hub.
+vec2 disc(int table, vec2 d, float head, float px, float lift) {
+    float r = length(d);
+    float x = fract(atan(d.x, d.y) / TAU);
+    float ink = ticks(r, x, .385, px);
+    const float hub = .07, rim = .335;
+    float gap = (rim - hub) / (RINGS - 1.);
+    float tall = .7 * gap;
+    float k = (r - hub) / gap;
+    // Only the nearest even and the nearest odd groove can reach this pixel.
+    for (int j = 0; j < 2; ++j) {
+        float i = 2. * floor((k - float(j)) * .5 + .5) + float(j);
+        float inside = step(0., i) * step(i, RINGS - 1.);
+        float p = clamp(i / (RINGS - 1.), 0., 1.);
+        float dd = r - (hub + i * gap + wave(table, x, p) * tall);
+        float slope = clamp(length(vec2(dFdx(dd), dFdy(dd))) / px, 1., 6.);
+        float near = exp(-.8 * (p - head) * (p - head) * (RINGS - 1.) * (RINGS - 1.));
+        ink = max(ink, inside * (.34 + .3 * near) * stroke(dd / slope, .55, px));
     }
-    return vec2(ink, glow);
+    float dh = r - (hub + head * (rim - hub) + wave(table, x, head) * tall * (1. + lift));
+    float slope = clamp(length(vec2(dFdx(dh), dFdy(dh))) / px, 1., 8.);
+    ink = max(ink, stroke(dh / slope, 1.25, px));
+    ink = max(ink, .5 * stroke(r, 1.2, px));
+    return vec2(ink, .003 / (abs(dh) / slope + .006));
 }
 
 void main() {
-    float px = 1. / resolution.y;
-    float aspect = resolution.x * px;
+    float aspect = resolution.x / resolution.y;
+    float fit = min(1., aspect / 3.);
+    float px = 1. / (resolution.y * fit);
+    vec2 q = (uv - .5) * vec2(aspect, 1.) / fit;
+    float side = aspect / (2. * fit) - .5;
+
     int tableA = int(param9 + .5), tableB = int(param10 + .5);
     float mixv = clamp(param3 * .01, 0., 1.);
-    float ratio = exp2(param4 / 12.);
+    float ratio = exp2((param4 + .005 * param5) / 12.);
     float pm = clamp(param6 * .01, 0., 1.);
     float depth = clamp(param13 * .01, 0., 1.);
     float level = sqrt(clamp(amplitude * 1.3, 0., 1.));
@@ -97,58 +108,77 @@ void main() {
     float seconds = .05 * pow(320., param12 / 79.);
     float phase = fract(time / seconds);
     float sway = shape == 0 ? 0.
-              : shape == 1 ? (1. - phase) * step(.02, body)
-              : shape == 2 ? abs(2. * phase - 1.) - .5
-              : shape == 3 ? phase - .5
-              : shape == 4 ? step(phase, .5) - .5
-              : .7 * (hash(floor(time / seconds)) - .5) * 2.;
+               : shape == 1 ? (1. - phase) * step(.02, body)
+               : shape == 2 ? abs(2. * phase - 1.) - .5
+               : shape == 3 ? phase - .5
+               : shape == 4 ? step(phase, .5) - .5
+               : 1.4 * (hash(floor(time / seconds)) - .5);
     float headA = clamp(param1 * .01 + depth * sway, 0., 1.);
     float headB = clamp(param2 * .01 + depth * sway, 0., 1.);
 
-    float ink = 0., glow = 0.;
-    float u = uv.x;
-    if (u < .345) {
-        vec2 a = stack(tableA, u / .345, uv.y, headA, px, .25 * level);
+    float ink = 0., glow = 0., haze = 0.;
+    if (q.x < -.5) {
+        vec2 a = disc(tableA, q + vec2(side, 0.), headA, px, .25 * level);
         ink = a.x * (1. - .45 * mixv); glow = a.y * (1. - .6 * mixv);
-    } else if (u > .655) {
-        vec2 b = stack(tableB, (u - .655) / .345, uv.y, headB, px, .25 * level);
+    } else if (q.x > .5) {
+        vec2 b = disc(tableB, q - vec2(side, 0.), headB, px, .25 * level);
         ink = b.x * (.55 + .45 * mixv); glow = b.y * (.4 + .6 * mixv);
     } else {
-        // One cycle of the sounding waveform.
-        float x = (u - .345) / .31;
-        float fade = smoothstep(0., .06, x) * smoothstep(1., .94, x);
-        float pxu = 1. / (resolution.x * .31);          // one pixel in cycle units
-        float pb0 = time * (.05 + .004 * param5);
-        // Six samples across the pixel give the trace's true vertical extent, so a
-        // dense waveform draws as a solid ribbon instead of breaking into static.
-        float lo = 2., hi = -2., b = 0., alone = 0.;
-        for (int k = 0; k < 6; ++k) {
-            float xs = x + pxu * (float(k) * .2 - .5);
-            float bk = wave(tableB, fract(xs * ratio + pb0), headB);
-            float yk = mix(wave(tableA, fract(xs + .5 * pm * bk), headA), bk, mixv);
-            lo = min(lo, yk); hi = max(hi, yk);
-            if (k == 2) { b = bk; alone = wave(tableA, fract(xs), headA); }
+        float r = length(q);
+        float x = fract(atan(q.x, q.y) / TAU);
+        ink = max(ticks(r, x, .432, px), (.2 + .25 * level) * stroke(r - .43, .45, px));
+        if (r < .43) {
+            // One turn of the sweep per Anim cycle, held between 1.2 and 2.4 s when
+            // the cycle is shorter; four seconds a turn when Anim is Off.
+            float turn = shape == 0 ? 4. : seconds * exp2(max(0., ceil(log2(1.2 / seconds))));
+            float turns = time / turn;
+            float at = fract(turns);
+            float age = fract(at - x);                    // 0 just behind the sweep
+            // Each pixel was drawn when the sweep last passed it, so B keeps its true
+            // phase from turn to turn and the join sits under the sweep line.
+            float drawn = floor(turns) + x - step(at, x);
+            float pxu = px / (TAU * max(r, .03));
+            float lo = 2., hi = -2., b = 0.;
+            for (int k = 0; k < 4; ++k) {
+                float off = pxu * (float(k) / 3. - .5);
+                float bk = wave(tableB, fract((drawn + off) * ratio), headB);
+                float yk = mix(wave(tableA, fract(x + off + .5 * pm * bk), headA), bk, mixv);
+                lo = min(lo, yk); hi = max(hi, yk);
+                if (k == 1) b = bk;
+            }
+            float mid = .26, tall = .115 * (.8 + .25 * level);
+            float dr = r - mid;
+            float dist = max(max(lo * tall - dr, dr - hi * tall), 0.);
+            float busy = smoothstep(3., 40., (hi - lo) * tall / px);
+            float fresh = .42 + .58 * exp(-3.2 * age);
+            ink = max(ink, fresh * stroke(dist, 1.1 + level * (1. - busy), px) * (1. - .45 * busy));
+            glow = fresh * .003 / (dist + .006) * (.4 + body) * (1. - .7 * busy);
+            // Ghosts of A and B alone, hidden when the trace is busy.
+            float da = dr - wave(tableA, x, headA) * tall, db = dr - b * tall;
+            float sa = clamp(length(vec2(dFdx(da), dFdy(da))) / px, 1., 12.);
+            float sb = clamp(length(vec2(dFdx(db), dFdy(db))) / px, 1., 12.);
+            float ghost = .26 * (1. - busy);
+            ink = max(ink, ghost * (1. - mixv) * stroke(da / sa, .4, px));
+            ink = max(ink, ghost * mixv * stroke(db / sb, .4, px) * step(.5, fract(x * 120.)));
+            // Zero ring, sweep line, afterglow wedge and hub.
+            ink = max(ink, .13 * stroke(dr, .35, px) * step(.55, fract(x * 72.)));
+            float line = min(age, 1. - age) * TAU * r;
+            ink = max(ink, (.4 + .3 * level) * stroke(line, .4, px) * step(.02, r));
+            haze = .1 * exp(-9. * age) * smoothstep(.43, .2, r) * (.5 + body);
+            ink = max(ink, stroke(r, 1.6, px));
         }
-        float scale = .17 + .07 * level;
-        float dy = uv.y - .5;
-        float tall = (hi - lo) * scale / px;            // ribbon height in pixels
-        float dist = max(max(lo * scale - dy, dy - hi * scale), 0.);
-        float busy = smoothstep(3., 40., tall);
-        ink = stroke(dist, 1.1 + level * (1. - busy), px) * (1. - .5 * busy);
-        glow = .003 / (dist + .006) * (.4 + body) * (1. - .7 * busy);
-        // Ghosts: A and B alone, dimmer the less they contribute, hidden when busy.
-        float da = dy - alone * scale, db = dy - b * scale;
-        float sa = clamp(length(vec2(dFdx(da), dFdy(da))) / px, 1., 12.);
-        float sb = clamp(length(vec2(dFdx(db), dFdy(db))) / px, 1., 12.);
-        float ghost = .3 * (1. - busy);
-        ink = max(ink, ghost * (1. - mixv) * stroke(da / sa, .5, px));
-        ink = max(ink, ghost * mixv * stroke(db / sb, .5, px) * step(.5, fract(u * resolution.x / 6.)));
-        // Zero line ticks.
-        ink = max(ink, .12 * stroke(dy, .4, px) * step(.6, fract(u * resolution.x / 10.)));
-        ink *= fade; glow *= fade;
+    }
+    // Mix: four dots in each gap, lit toward the louder oscillator, pulsing inward.
+    float along = (abs(q.x) - .49) / .03;
+    float n = floor(along + .5);
+    if (abs(q.y) < .02 && n >= 0. && n <= 3.) {
+        float spot = length(vec2((along - n) * .03, q.y));
+        float lit = q.x < 0. ? 1. - mixv : mixv;
+        float pulse = .7 + .3 * sin(TAU * (time * 1.2 + n * .22));
+        ink = max(ink, (.14 + .8 * lit * mix(1., pulse, body)) * (1. - smoothstep(1.2 * px, 2.4 * px, spot)));
     }
 
     float grain = fract(52.982 * fract(dot(floor(uv * resolution), vec2(.06711, .005837))));
-    float value = .008 + .01 * grain + ink * (.8 + .2 * level) + min(.25, glow * (.4 + .5 * body));
+    float value = .008 + .01 * grain + haze + ink * (.8 + .2 * level) + min(.25, glow * (.4 + .5 * body));
     color = vec4(vec3(min(value, 1.)), 1.);
 }
