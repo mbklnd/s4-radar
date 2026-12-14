@@ -1,0 +1,226 @@
+[
+  {
+    "name": "Pocket",
+    "hint": "Offbeat hats over a backbeat",
+    "values": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      50
+    ],
+    "actions": [
+      0,
+      0,
+      1,
+      0
+    ]
+  },
+  {
+    "name": "Skip",
+    "hint": "A three against five shuffle",
+    "values": [
+      4,
+      3,
+      10,
+      3,
+      6,
+      2,
+      0,
+      0,
+      1,
+      5,
+      2,
+      7,
+      4,
+      14,
+      0,
+      50
+    ],
+    "actions": [
+      0,
+      1,
+      3,
+      1
+    ]
+  },
+  {
+    "name": "One Drop",
+    "hint": "Space around the third beat",
+    "values": [
+      2,
+      3,
+      5,
+      3,
+      3,
+      2,
+      0,
+      0,
+      9,
+      5,
+      3,
+      8,
+      7,
+      16,
+      0,
+      50
+    ],
+    "actions": [
+      0,
+      3,
+      2,
+      3
+    ]
+  },
+  {
+    "name": "Orbit",
+    "hint": "Seven-step hats over four kicks",
+    "values": [
+      5,
+      3,
+      4,
+      2,
+      4,
+      3,
+      0,
+      39,
+      1,
+      5,
+      2,
+      7,
+      4,
+      5,
+      5,
+      50
+    ],
+    "actions": [
+      0,
+      2,
+      0,
+      2
+    ]
+  },
+  {
+    "name": "Stomp",
+    "hint": "Half-time snare and a heavy kick",
+    "values": [
+      6,
+      2,
+      9,
+      3,
+      3,
+      1,
+      0,
+      0,
+      1,
+      9,
+      3,
+      7,
+      6,
+      1,
+      0,
+      50
+    ],
+    "actions": [
+      0,
+      1,
+      1,
+      1
+    ]
+  },
+  {
+    "name": "Relay",
+    "hint": "A moving snare and a five-step rim",
+    "values": [
+      5,
+      3,
+      8,
+      4,
+      3,
+      4,
+      16,
+      0,
+      1,
+      5,
+      3,
+      4,
+      2,
+      6,
+      41,
+      50
+    ],
+    "actions": [
+      0,
+      2,
+      2,
+      2
+    ]
+  },
+  {
+    "name": "Dusk",
+    "hint": "Twelve-step drums and a long room",
+    "values": [
+      4,
+      3,
+      6,
+      2,
+      3,
+      2,
+      4,
+      4,
+      1,
+      4,
+      2,
+      9,
+      5,
+      8,
+      7,
+      50
+    ],
+    "actions": [
+      0,
+      3,
+      2,
+      3
+    ]
+  },
+  {
+    "name": "Reprise",
+    "hint": "Triplet hats and a late metal accent",
+    "values": [
+      5,
+      3,
+      4,
+      2,
+      3,
+      2,
+      0,
+      40,
+      1,
+      5,
+      2,
+      7,
+      4,
+      15,
+      0,
+      50
+    ],
+    "actions": [
+      0,
+      0,
+      1,
+      1
+    ]
+  }
+]

@@ -1,0 +1,554 @@
+{
+  "tempo": 120,
+  "level_db": [
+    -6,
+    -10,
+    -9,
+    -9
+  ],
+  "scenes": [
+    [
+      {
+        "material": {
+          "device": "JunctionSix",
+          "stereo_sync": true
+        }
+      },
+      {
+        "material": {
+          "device": "KNOT-Orbit3",
+          "clock": true,
+          "actions": {
+            "Mode": 1
+          }
+        },
+        "color": {
+          "device": "RIME-Harp2",
+          "params": {
+            "Chord": 4,
+            "Dry": 78
+          }
+        }
+      },
+      {},
+      {}
+    ],
+    [
+      {
+        "material": {
+          "device": "JunctionSix",
+          "stereo_sync": true,
+          "params": {
+            "Kick": 4,
+            "Snare": 3,
+            "Closed": 10,
+            "Open": 3,
+            "Rim": 6,
+            "Metal": 2,
+            "KickRot": 1,
+            "SnareRot": 5,
+            "ClosedRot": 2,
+            "OpenRot": 7,
+            "RimRot": 4,
+            "MetalRot": 14
+          },
+          "actions": {
+            "Kit": 1,
+            "Swing": 3,
+            "Sound": 1
+          }
+        }
+      },
+      {
+        "material": {
+          "device": "KNOT-Orbit3",
+          "clock": true,
+          "params": {
+            "Path": 1,
+            "Fold": 54,
+            "Twist": 15,
+            "Orbit": 19,
+            "Pluck": 70,
+            "Rise": 1,
+            "Tail": 35,
+            "Spread": 16,
+            "Root": 48,
+            "Figure": 3,
+            "Density": 58,
+            "Gate": 43,
+            "Cutoff": 49,
+            "Sub": 84,
+            "Scale": 1
+          },
+          "actions": {
+            "Mode": 1,
+            "Halo": 0
+          }
+        },
+        "color": {
+          "device": "RIME-Harp2",
+          "params": {
+            "Root": 48,
+            "Chord": 4,
+            "Rotate": 40,
+            "Cascade": 40,
+            "Fall": 21,
+            "Glass": 83,
+            "Mist": 19,
+            "Dry": 78,
+            "Listen": 62,
+            "Floor": 9,
+            "Edge": 89,
+            "Swell": 1,
+            "Drift": 9,
+            "Width": 100,
+            "Cutoff": 71,
+            "Gain": 79
+          },
+          "actions": {
+            "Invert": 1
+          }
+        }
+      },
+      {},
+      {}
+    ],
+    [
+      {
+        "material": {
+          "device": "JunctionSix",
+          "stereo_sync": true,
+          "params": {
+            "Kick": 2,
+            "Snare": 3,
+            "Closed": 5,
+            "Open": 3,
+            "Rim": 3,
+            "Metal": 2,
+            "KickRot": 9,
+            "SnareRot": 5,
+            "ClosedRot": 3,
+            "OpenRot": 8,
+            "RimRot": 7,
+            "MetalRot": 16
+          },
+          "actions": {
+            "Kit": 3,
+            "Swing": 2,
+            "Sound": 3
+          }
+        }
+      },
+      {
+        "material": {
+          "device": "KNOT-Orbit3",
+          "clock": true,
+          "params": {
+            "Path": 0,
+            "Fold": 32,
+            "Twist": 17,
+            "Orbit": 89,
+            "Pluck": 9,
+            "Rise": 55,
+            "Tail": 78,
+            "Spread": 95,
+            "Figure": 2,
+            "Density": 52,
+            "Gate": 89,
+            "Cutoff": 48,
+            "Sub": 16,
+            "Scale": 2
+          },
+          "actions": {
+            "Mode": 1
+          }
+        },
+        "color": {
+          "device": "RIME-Harp2",
+          "params": {
+            "Chord": 4,
+            "Rotate": 12,
+            "Cascade": 62,
+            "Fall": 77,
+            "Glass": 24,
+            "Mist": 88,
+            "Dry": 78,
+            "Listen": 45,
+            "Floor": 4,
+            "Edge": 21,
+            "Swell": 59,
+            "Drift": 51,
+            "Width": 80,
+            "Cutoff": 51,
+            "Gain": 47
+          }
+        }
+      },
+      {},
+      {}
+    ],
+    [
+      {
+        "material": {
+          "device": "JunctionSix",
+          "stereo_sync": true,
+          "params": {
+            "Kick": 5,
+            "Snare": 3,
+            "Closed": 4,
+            "Open": 2,
+            "Rim": 4,
+            "Metal": 3,
+            "Hats": 39,
+            "KickRot": 1,
+            "SnareRot": 5,
+            "ClosedRot": 2,
+            "OpenRot": 7,
+            "RimRot": 4,
+            "MetalRot": 5,
+            "Perc": 5
+          },
+          "actions": {
+            "Kit": 2,
+            "Swing": 0,
+            "Sound": 2
+          }
+        }
+      },
+      {
+        "material": {
+          "device": "KNOT-Orbit3",
+          "clock": true,
+          "params": {
+            "Path": 5,
+            "Fold": 21,
+            "Twist": 12,
+            "Orbit": 31,
+            "Pluck": 93,
+            "Rise": 0,
+            "Tail": 71,
+            "Spread": 90,
+            "Root": 55,
+            "Density": 41,
+            "Gate": 52,
+            "Cutoff": 65,
+            "Sub": 6,
+            "Scale": 3
+          },
+          "actions": {
+            "Mode": 1,
+            "Reverse": 1
+          }
+        },
+        "color": {
+          "device": "RIME-Harp2",
+          "params": {
+            "Root": 55,
+            "Chord": 4,
+            "Rotate": 60,
+            "Cascade": 56,
+            "Fall": 57,
+            "Glass": 77,
+            "Mist": 61,
+            "Dry": 78,
+            "Listen": 40,
+            "Floor": 13,
+            "Edge": 73,
+            "Swell": 16,
+            "Drift": 28,
+            "Width": 95,
+            "Cutoff": 66,
+            "Gain": 61
+          },
+          "actions": {
+            "Invert": 1,
+            "Lift": 1
+          }
+        }
+      },
+      {},
+      {}
+    ],
+    [
+      {
+        "material": {
+          "device": "JunctionSix",
+          "stereo_sync": true,
+          "params": {
+            "Kick": 6,
+            "Snare": 2,
+            "Closed": 9,
+            "Open": 3,
+            "Rim": 3,
+            "Metal": 1,
+            "KickRot": 1,
+            "SnareRot": 9,
+            "ClosedRot": 3,
+            "OpenRot": 7,
+            "RimRot": 6,
+            "MetalRot": 1
+          },
+          "actions": {
+            "Kit": 1,
+            "Sound": 1
+          }
+        }
+      },
+      {
+        "material": {
+          "device": "KNOT-Orbit3",
+          "clock": true,
+          "params": {
+            "Path": 4,
+            "Fold": 68,
+            "Twist": 63,
+            "Orbit": 81,
+            "Pluck": 42,
+            "Rise": 13,
+            "Tail": 40,
+            "Spread": 72,
+            "Root": 45,
+            "Figure": 1,
+            "Density": 64,
+            "Gate": 52,
+            "Cutoff": 51,
+            "Sub": 26
+          },
+          "actions": {
+            "Mode": 1,
+            "Halo": 0
+          }
+        },
+        "color": {
+          "device": "RIME-Harp2",
+          "params": {
+            "Root": 45,
+            "Chord": 4,
+            "Dry": 78
+          }
+        }
+      },
+      {},
+      {}
+    ],
+    [
+      {
+        "material": {
+          "device": "JunctionSix",
+          "stereo_sync": true,
+          "params": {
+            "Kick": 5,
+            "Snare": 3,
+            "Closed": 8,
+            "Open": 4,
+            "Rim": 3,
+            "Metal": 4,
+            "Drums": 16,
+            "KickRot": 1,
+            "SnareRot": 5,
+            "ClosedRot": 3,
+            "OpenRot": 4,
+            "RimRot": 2,
+            "MetalRot": 6,
+            "Perc": 41
+          },
+          "actions": {
+            "Kit": 2,
+            "Swing": 2,
+            "Sound": 2
+          }
+        }
+      },
+      {
+        "material": {
+          "device": "KNOT-Orbit3",
+          "clock": true,
+          "params": {
+            "Path": 2,
+            "Fold": 65,
+            "Twist": 53,
+            "Orbit": 26,
+            "Pluck": 98,
+            "Rise": 2,
+            "Tail": 36,
+            "Spread": 85,
+            "Figure": 1,
+            "Density": 71,
+            "Gate": 19,
+            "Cutoff": 58,
+            "Sub": 11,
+            "Scale": 1
+          },
+          "actions": {
+            "Mode": 1,
+            "Lift": 1,
+            "Reverse": 1
+          }
+        },
+        "color": {
+          "device": "RIME-Harp2",
+          "params": {
+            "Chord": 4,
+            "Rotate": 40,
+            "Cascade": 40,
+            "Fall": 21,
+            "Glass": 83,
+            "Mist": 19,
+            "Dry": 78,
+            "Listen": 62,
+            "Floor": 9,
+            "Edge": 89,
+            "Swell": 1,
+            "Drift": 9,
+            "Width": 100,
+            "Cutoff": 71,
+            "Gain": 79
+          },
+          "actions": {
+            "Invert": 1
+          }
+        }
+      },
+      {},
+      {}
+    ],
+    [
+      {
+        "material": {
+          "device": "JunctionSix",
+          "stereo_sync": true,
+          "params": {
+            "Kick": 4,
+            "Snare": 3,
+            "Closed": 6,
+            "Open": 2,
+            "Rim": 3,
+            "Metal": 2,
+            "Drums": 4,
+            "Hats": 4,
+            "KickRot": 1,
+            "SnareRot": 4,
+            "ClosedRot": 2,
+            "OpenRot": 9,
+            "RimRot": 5,
+            "MetalRot": 8,
+            "Perc": 7
+          },
+          "actions": {
+            "Kit": 3,
+            "Swing": 2,
+            "Sound": 3
+          }
+        }
+      },
+      {
+        "material": {
+          "device": "KNOT-Orbit3",
+          "clock": true,
+          "params": {
+            "Path": 0,
+            "Fold": 32,
+            "Twist": 17,
+            "Orbit": 89,
+            "Pluck": 9,
+            "Rise": 55,
+            "Tail": 78,
+            "Spread": 95,
+            "Figure": 2,
+            "Density": 52,
+            "Gate": 89,
+            "Cutoff": 48,
+            "Sub": 16,
+            "Scale": 2
+          },
+          "actions": {
+            "Mode": 1
+          }
+        },
+        "color": {
+          "device": "RIME-Harp2",
+          "params": {
+            "Chord": 4,
+            "Rotate": 12,
+            "Cascade": 62,
+            "Fall": 77,
+            "Glass": 24,
+            "Mist": 88,
+            "Dry": 78,
+            "Listen": 45,
+            "Floor": 4,
+            "Edge": 21,
+            "Swell": 59,
+            "Drift": 51,
+            "Width": 80,
+            "Cutoff": 51,
+            "Gain": 47
+          }
+        }
+      },
+      {},
+      {}
+    ],
+    [
+      {
+        "material": {
+          "device": "JunctionSix",
+          "stereo_sync": true,
+          "params": {
+            "Kick": 5,
+            "Snare": 3,
+            "Closed": 4,
+            "Open": 2,
+            "Rim": 3,
+            "Metal": 2,
+            "Hats": 40,
+            "KickRot": 1,
+            "SnareRot": 5,
+            "ClosedRot": 2,
+            "OpenRot": 7,
+            "RimRot": 4,
+            "MetalRot": 15
+          },
+          "actions": {
+            "Sound": 1
+          }
+        }
+      },
+      {
+        "material": {
+          "device": "KNOT-Orbit3",
+          "clock": true,
+          "actions": {
+            "Mode": 1
+          }
+        },
+        "color": {
+          "device": "RIME-Harp2",
+          "params": {
+            "Chord": 4,
+            "Rotate": 60,
+            "Cascade": 56,
+            "Fall": 57,
+            "Glass": 77,
+            "Mist": 61,
+            "Dry": 78,
+            "Listen": 40,
+            "Floor": 13,
+            "Edge": 73,
+            "Swell": 16,
+            "Drift": 28,
+            "Width": 95,
+            "Cutoff": 66,
+            "Gain": 61
+          },
+          "actions": {
+            "Invert": 1,
+            "Lift": 1
+          }
+        }
+      },
+      {},
+      {}
+    ]
+  ]
+}
