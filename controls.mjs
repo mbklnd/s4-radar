@@ -102,7 +102,7 @@ const radarTips = {
   Reso: "Filter resonance.",
   TableA: "Wavetable for oscillator A. Capture is the table you recorded.",
   TableB: "Wavetable for oscillator B.",
-  Anim: "Shape that moves the positions: a one-shot envelope or a looping triangle, ramp, square or random hop.",
+  Anim: "Off keeps the positions where the knobs are, ready for the S4 modulators. Or pick a one-shot envelope or a looping triangle, ramp, square or random hop.",
   Cycle: "Length of one pass of the Anim shape.",
   Depth: "How far Anim moves PosA and PosB.",
   Attack: "Fade-in time of each note.",

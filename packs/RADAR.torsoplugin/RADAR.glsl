@@ -96,10 +96,11 @@ void main() {
     int shape = int(param11 + .5);
     float seconds = .05 * pow(320., param12 / 79.);
     float phase = fract(time / seconds);
-    float sway = shape == 0 ? (1. - phase) * step(.02, body)
-              : shape == 1 ? abs(2. * phase - 1.) - .5
-              : shape == 2 ? phase - .5
-              : shape == 3 ? step(phase, .5) - .5
+    float sway = shape == 0 ? 0.
+              : shape == 1 ? (1. - phase) * step(.02, body)
+              : shape == 2 ? abs(2. * phase - 1.) - .5
+              : shape == 3 ? phase - .5
+              : shape == 4 ? step(phase, .5) - .5
               : .7 * (hash(floor(time / seconds)) - .5) * 2.;
     float headA = clamp(param1 * .01 + depth * sway, 0., 1.);
     float headB = clamp(param2 * .01 + depth * sway, 0., 1.);

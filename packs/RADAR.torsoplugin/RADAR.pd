@@ -82,13 +82,13 @@
 #X obj 1224 220 s \$0-TableB;
 #X obj 1224 268 expr min(8\,max(0\,0+1*floor((\$f1-0)/1+0.5)));
 #X obj 1224 316 s \$0-TableB-right;
-#X msg 1224 364 list Anim index 10 \, list Anim states Env Tri Ramp Square Random \, list Anim default 1;
+#X msg 1224 364 list Anim index 10 \, list Anim states Off Env Tri Ramp Square Random \, list Anim default 0;
 #X obj 1224 412 r Anim_values;
 #X obj 1224 460 unpack f f;
-#X msg 1224 508 1;
-#X obj 1224 556 expr min(4\,max(0\,0+1*floor((\$f1-0)/1+0.5)));
+#X msg 1224 508 0;
+#X obj 1224 556 expr min(5\,max(0\,0+1*floor((\$f1-0)/1+0.5)));
 #X obj 1224 604 s \$0-Anim;
-#X obj 1224 652 expr min(4\,max(0\,0+1*floor((\$f1-0)/1+0.5)));
+#X obj 1224 652 expr min(5\,max(0\,0+1*floor((\$f1-0)/1+0.5)));
 #X obj 1224 700 s \$0-Anim-right;
 #X msg 1464 28 list Cycle index 11 \, list Cycle states 50ms 54ms 58ms 62ms 67ms 72ms 77ms 83ms 90ms 96ms 104ms 112ms 120ms 129ms 139ms 149ms 161ms 173ms 186ms 200ms 215ms 232ms 249ms 268ms 288ms 310ms 334ms 359ms 386ms 416ms 447ms 481ms 517ms 556ms 599ms 644ms 693ms 745ms 802ms 862ms 928ms 998ms 1070ms 1150ms 1240ms 1340ms 1440ms 1550ms 1660ms 1790ms 1930ms 2070ms 2230ms 2400ms 2580ms 2770ms 2980ms 3210ms 3450ms 3710ms 4000ms 4300ms 4620ms 4970ms 5350ms 5760ms 6190ms 6660ms 7170ms 7710ms 8290ms 8920ms 9600ms 10320ms 11110ms 11950ms 12850ms 13830ms 14870ms 16000ms \, list Cycle default 50;
 #X obj 1464 76 r Cycle_values;
@@ -925,7 +925,7 @@
 #X obj 24 412 r \$0-struck;
 #X obj 24 460 r \$0-Retrig;
 #X obj 24 508 f 1;
-#X obj 24 556 expr \$f1||(\$f2==0);
+#X obj 24 556 expr \$f1||(\$f2==1);
 #X obj 24 604 sel 1;
 #X msg 24 652 0;
 #X obj 24 700 f 1000;
@@ -935,7 +935,7 @@
 #X obj 264 172 samphold~;
 #X obj 264 220 lop~ 30;
 #X obj 264 268 sig~;
-#X obj 264 316 expr~ if(\$v1<.5\,\$v2\,if(\$v1<1.5\,abs(2*\$v3-1)-.5\,if(\$v1<2.5\,\$v3-.5\,if(\$v1<3.5\,(\$v3<.5)-.5\,.7*\$v4))));
+#X obj 264 316 expr~ if(\$v1<.5\,0\,if(\$v1<1.5\,\$v2\,if(\$v1<2.5\,abs(2*\$v3-1)-.5\,if(\$v1<3.5\,\$v3-.5\,if(\$v1<4.5\,(\$v3<.5)-.5\,.7*\$v4)))));
 #X obj 264 364 r \$0-Depth;
 #X obj 264 412 * .01;
 #X obj 264 460 pack f 20;
