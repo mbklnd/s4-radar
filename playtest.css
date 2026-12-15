@@ -230,3 +230,6 @@
   .playtest-start { font-size: .95rem; }
   .playtest-layout[data-layout="junction"] { gap: .85rem; }
 }
+
+.playtest-state { display: inline-block; border: 1px solid var(--line); padding: .4rem .65rem; margin: 0 0 1rem; color: var(--muted); font-size: .9rem; line-height: 1.45; }
+.playtest-state strong { color: var(--ink); }
