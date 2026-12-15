@@ -182,7 +182,7 @@
         "Pipes",
         "Capture"
       ],
-      "default": 15
+      "default": 0
     },
     {
       "label": "TableB",
@@ -207,7 +207,7 @@
         "Pipes",
         "Capture"
       ],
-      "default": 8
+      "default": 0
     },
     {
       "label": "Anim",
@@ -318,14 +318,14 @@
       "label": "DepthA",
       "min": -100,
       "max": 100,
-      "default": 40,
+      "default": 0,
       "unit": "pct"
     },
     {
       "label": "DepthB",
       "min": -100,
       "max": 100,
-      "default": -25,
+      "default": 0,
       "unit": "pct"
     },
     {
@@ -499,10 +499,10 @@
     {
       "label": "Retrig",
       "states": [
-        "Free",
-        "Note"
+        "Note",
+        "Free"
       ],
-      "default": 1
+      "default": 0
     }
   ]
 }

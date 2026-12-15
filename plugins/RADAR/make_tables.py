@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: GPL-3.0-only
-"""Rebuild wavedata.json and the generated block of picture.glsl. Needs numpy.
+"""Rebuild wavedata.json, then the generated block of picture.glsl. Needs numpy.
 
   python3 make_tables.py /path/to/wavedit-online /path/to/AKWF-FREE
 
@@ -9,8 +9,8 @@ Sources (both CC0 1.0, public domain):
 
 Every table is stored at three band-limited sizes so high notes do not alias:
   256 samples with harmonics to 64, 128 with harmonics to 28, 128 with harmonics to 14.
-The screen cannot read table data, so imported tables are drawn from thirteen
-keyframes of their first twelve harmonics, written into picture.glsl as constants.
+The screen cannot read table data, so make_screen.py then writes a small copy of
+every table into picture.glsl: nine keyframes of eight harmonics each.
 """
 import json
 import sys
@@ -19,12 +19,12 @@ from pathlib import Path
 
 import numpy as np
 
+import make_screen
 import tables
 
 HERE = Path(__file__).parent
 LEVELS = ((256, 64), (128, 28), (128, 14))  # (samples, highest harmonic)
 SCALE = 1000
-KEYS, SHOWN = 13, 12
 
 # name, WaveEdit bank, frames kept
 BANKS = (("Reso", "RESO_PD_", 32), ("Acid", "RESO_ANA", 64), ("Vowel", "VOCAL_FO", 32),
@@ -110,51 +110,22 @@ def pack(name, spectra):
     return {"name": name, "frames": len(spectra), "levels": levels}, spectra * gain[:, None]
 
 
-def shader_block(index, spectra):
-    """GLSL for one imported table: KEYS keyframes of the first SHOWN harmonics.
-    The shader blends neighbouring keyframes, as the oscillator blends frames."""
-    spots = np.linspace(0, len(spectra) - 1, KEYS)
-    low = np.floor(spots).astype(int)
-    high = np.minimum(low + 1, len(spectra) - 1)
-    keys = spectra[low] + (spectra[high] - spectra[low]) * (spots - low)[:, None]
-    lines = [f"        if (table == {index}) {{"]
-    def short(x):
-        text = "%.2f" % x
-        text = text.replace("0.", ".", 1) if text.startswith(("0.", "-0.")) else text
-        return "0." if text in (".00", "-.00") else text
-    for part, name in ((-keys.imag, "hs"), (keys.real, "hc")):
-        for k in range(SHOWN):
-            if np.abs(part[:, k]).max() < .006:
-                continue
-            v = [short(x) for x in part[:, k]]
-            lines.append(f"            {name}[{k}] = dot(h0, vec4({', '.join(v[0:4])})) + dot(h1, vec4({', '.join(v[4:8])}))"
-                         f" + dot(h2, vec4({', '.join(v[8:12])})) + h3 * {v[12]};")
-    lines.append("        }")
-    return "\n".join(lines)
-
-
 def main():
     banks, akwf = Path(sys.argv[1]), Path(sys.argv[2])
-    out, blocks = [], []
+    out = []
     for index in range(len(tables.NAMES)):
         packed, _ = pack(tables.NAMES[index], formula(index))
         out.append(packed)
     for name, stem, frames in BANKS:
-        packed, scaled = pack(name, bank(banks / "samples" / (stem + ".WAV"), frames))
-        blocks.append(shader_block(len(out), scaled))
+        packed, _ = pack(name, bank(banks / "samples" / (stem + ".WAV"), frames))
         out.append(packed)
     for name, folders, frames in SETS:
-        packed, scaled = pack(name, collection(akwf, folders, frames))
-        blocks.append(shader_block(len(out), scaled))
+        packed, _ = pack(name, collection(akwf, folders, frames))
         out.append(packed)
     text = json.dumps({"scale": SCALE, "levels": LEVELS, "tables": out}, separators=(",", ":"))
     (HERE / "wavedata.json").write_text(text + "\n")
-    shader = (HERE / "picture.glsl").read_text()
-    start, end = "        // BEGIN GENERATED TABLES\n", "        // END GENERATED TABLES\n"
-    head, rest = shader.split(start)
-    shader = head + start + "\n".join(blocks) + "\n" + end + rest.split(end)[1]
-    (HERE / "picture.glsl").write_text(shader)
     print(len(out), "tables,", sum(t["frames"] for t in out), "frames,", len(text) // 1024, "KB")
+    make_screen.main()          # the screen's copy of the tables, from the file just written
 
 
 if __name__ == "__main__":

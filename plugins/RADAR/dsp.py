@@ -20,6 +20,7 @@ import json
 from pathlib import Path
 
 from s4kit.pd import Patch
+from startup import register  # noqa: F401  (the build looks for this name)
 
 HERE = Path(__file__).parent
 DATA = json.loads((HERE / "wavedata.json").read_text())
@@ -33,6 +34,16 @@ RECORD = 48000 * SECONDS
 LEAD = 3000                # samples before the first read point: two periods at 35 Hz
 SHAPES = ("Off", "ExpDown", "RampDown", "TriOnce", "RampUp", "ExpUp",
           "LoopDown", "LoopTri", "LoopSquare", "LoopUp", "TableB", "Random", "Hold")
+
+
+def sample_rate(p):
+    """The host's sample rate as a control value. It is asked at load and again a
+    second later, because a host can report 0 before its audio starts; anything
+    implausible counts as 48 kHz."""
+    load = p.obj("loadbang")
+    ask = p.obj("samplerate~", load)
+    p.wire(p.obj("delay 1000", load), ask)
+    return p.expr("if($f1<8000,48000,$f1)", ask)
 
 
 def calibrated(parent, names):
@@ -107,7 +118,7 @@ def capture(main):
     p.obj(rf"array define \$0-starts {CAP_FRAMES}")
     p.obj(rf"array define \$0-periods {CAP_FRAMES}")
     load = p.obj("loadbang")
-    rate = p.obj("samplerate~", load)
+    rate = sample_rate(p)
     power = p.obj("switch~")                 # the analysis only runs while recording
     p.wire(p.msg(0, load), power)
 
@@ -229,7 +240,7 @@ def animation(p):
     loop = p.obj("phasor~", p.expr("1000/max(1,$f1)", cycle))
     note = p.obj("t b b", p.receive("struck"))
     once = p.obj("vline~", p.msg(r"stop \, 0 \, 1 \$1", p.obj("f 1000", note, cycle)))
-    retrig = p.obj("sel 1", p.obj("f 1", (note, 1), p.receive("Retrig")))
+    retrig = p.obj("sel 0", p.obj("f 0", (note, 1), p.receive("Retrig")))   # button: 0 Note, 1 Free
     p.wire(p.msg(0, retrig), loop, 1)
     held = p.obj("samphold~", p.obj("noise~"), loop)
     # TableB: one cycle of table B, at its PosB frame, used as the shape.
@@ -343,7 +354,7 @@ def audio(p):
     center = p.expr(".3*($v1+$v2+$v3+$v4)", *voices, signal=True)
     pan = p.expr(".13*($v1-$v2-.5*$v3+.5*$v4)", *voices, signal=True)
 
-    inverse = p.obj("expr 6.28319/$f1", p.obj("samplerate~", p.obj("loadbang")))
+    inverse = p.obj("expr 6.28319/$f1", sample_rate(p))
     cutoff = p.obj("line~", p.obj("pack f 25", p.receive("scaled-Cutoff")))
     radians = p.expr("min(2.6,$v1*$f2)", cutoff, inverse, signal=True)
     quality = p.obj("t f f f", p.expr(".6+$f1*.12", p.receive("Reso")))
